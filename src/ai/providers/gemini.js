@@ -52,7 +52,9 @@ function buildBody(request) {
     contents,
     generationConfig: {
       temperature: request.temperature ?? 0.4,
-      maxOutputTokens: request.maxTokens ?? 2048,
+      // Gemini's hidden "thinking" counts against this limit, so leave room for
+      // it or the visible reply stops mid-sentence.
+      maxOutputTokens: (request.maxTokens ?? 2048) + 2000,
     },
   };
 

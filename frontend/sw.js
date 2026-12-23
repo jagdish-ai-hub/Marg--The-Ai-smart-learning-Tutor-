@@ -15,7 +15,7 @@
  *     not exist.
  */
 
-const CACHE_VERSION = 'marg-shell-v1';
+const CACHE_VERSION = 'marg-shell-v2';
 
 /** The app shell: enough to render every screen, fetched once on install. */
 const SHELL_FILES = [
@@ -46,7 +46,15 @@ const SHELL_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL_FILES))
+      // Some static hosts redirect `page.html` to `page`. A browser refuses a
+      // redirected response for a page navigation, so store a clean copy.
+      .then((cache) => Promise.all(SHELL_FILES.map(async (file) => {
+        const response = await fetch(file);
+        if (!response.ok) throw new Error(`Could not cache ${file}`);
+        await cache.put(file, response.redirected
+          ? new Response(await response.blob(), { headers: response.headers })
+          : response);
+      })))
       // Activate this version immediately rather than waiting for every open
       // tab to close — the shell files are static and safe to swap in right away.
       .then(() => self.skipWaiting()),
@@ -72,22 +80,18 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (new URL(request.url).origin !== self.location.origin) return;
 
+  // Network first, so an updated app is picked up straight away; the cache is
+  // only the fallback for when the network is unavailable.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          // Only cache successful, basic (same-origin, non-opaque) responses.
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      // Cache-first for instant loads; the network request above still runs
-      // in the background and refreshes the cache for next time.
-      return cached || network;
-    }),
+    fetch(request)
+      .then((response) => {
+        // Only cache successful, same-origin, non-redirected responses.
+        if (response.ok && response.type === 'basic' && !response.redirected) {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(async () => (await caches.match(request)) ?? Response.error()),
   );
 });
