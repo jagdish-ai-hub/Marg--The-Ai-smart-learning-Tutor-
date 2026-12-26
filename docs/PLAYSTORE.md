@@ -38,7 +38,7 @@ papers are stored or shown as such. Do not add them without permission.
 
 **App name** (30 characters max)
 
-    Marg: JEE & NEET AI Tutor
+    Marg: Step-by-Step JEE NEET
 
 **Short description** (80 characters max)
 
