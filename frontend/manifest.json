@@ -1,5 +1,5 @@
 {
-  "name": "Marg — AI Tutor",
+  "name": "Marg — JEE and NEET doubts",
   "short_name": "Marg",
   "description": "An AI tutor that shows its work. Breaks every problem into steps, checks your reasoning, and circles exactly where it went right.",
   "start_url": "app.html",
@@ -38,7 +38,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Start a session",
+      "name": "Ask a doubt",
       "short_name": "New session",
       "description": "Jump straight to picking a subject and describing a problem",
       "url": "app.html",

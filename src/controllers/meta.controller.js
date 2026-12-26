@@ -5,6 +5,7 @@
  * ones a hosting platform calls to find out whether it is alive.
  */
 
+import { isConfigured as signInConfigured } from '../store/pgUsers.js';
 import { SUBJECTS } from '../data/subjects.js';
 import { describeProviders } from '../ai/registry.js';
 import { getEnvProblems } from '../config/env.js';
@@ -99,5 +100,5 @@ export function ready(req, res) {
  * @returns {void}
  */
 export function providers(req, res) {
-  res.ok(describeProviders());
+  res.ok({ ...describeProviders(), signIn: signInConfigured });
 }

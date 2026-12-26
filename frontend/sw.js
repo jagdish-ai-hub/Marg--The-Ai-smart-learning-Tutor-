@@ -15,7 +15,7 @@
  *     not exist.
  */
 
-const CACHE_VERSION = 'marg-shell-v2';
+const CACHE_VERSION = 'marg-shell-v3';
 
 /** The app shell: enough to render every screen, fetched once on install. */
 const SHELL_FILES = [
@@ -38,6 +38,11 @@ const SHELL_FILES = [
   'js/app.js',
   'js/session.js',
   'js/insights.js',
+  'js/syllabus.js',
+  'js/auth.js',
+  'js/pwa.js',
+  'privacy.html',
+  'js/privacy.js',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -78,7 +83,10 @@ self.addEventListener('fetch', (event) => {
   // else — the API, SSE streams, any cross-origin request — is left
   // completely alone.
   if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  // The API now shares this origin. Student data and streams are never cached.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/health')) return;
 
   // Network first, so an updated app is picked up straight away; the cache is
   // only the fallback for when the network is unavailable.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marg — privacy and my data</title>
+  <script>
+    // Public config read by js/config.js — not a secret, just where this
+    // deployment's backend and Neon Auth project live. Override both for a
+    // deployment other than this one.
+    window.MARG_NEON_AUTH_URL = 'https://ep-frosty-poetry-b7qn2tc2.neonauth.c-13.us-east-1.aws.neon.tech/marg/auth';
+  </script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d1512" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header><div id="shell"></div></header>
+  <main class="app-container-narrow page-enter stack">
+    <h1 style="font-size: var(--text-xl);">Privacy and my data</h1>
+    <p class="text-dim">This is a draft. Add your company name and contact email, and have it checked, before publishing.</p>
+    <h2 class="list-title">What Marg stores</h2>
+    <p>The questions, photos' text and answers you work on, your mistakes, and your email if you sign in. Guest work is held temporarily and is lost when the server restarts.</p>
+    <h2 class="list-title">Who processes it</h2>
+    <p>Your questions and photos are sent to an AI provider to produce replies. Signed-in data is stored with Neon, our database provider. We do not sell your data or show ads.</p>
+    <h2 class="list-title">Age</h2>
+    <p>Marg is currently for people aged 18 and over.</p>
+    <h2 class="list-title">AI replies</h2>
+    <p>Replies and practice questions are written by AI and can be wrong. Use "Report" under a reply to tell us.</p>
+    <h2 class="list-title">Contact</h2>
+    <p>[your company name and contact email]</p>
+    <button class="btn btn-ghost btn-block" id="signout-btn" type="button">Sign out</button>
+    <button class="btn btn-ghost btn-block" id="delete-data-btn" type="button">Delete my account and data</button>
+    <p id="privacy-status" role="status"></p>
+  </main>
+  <script type="module" src="js/privacy.js"></script>
+</body>
+</html>

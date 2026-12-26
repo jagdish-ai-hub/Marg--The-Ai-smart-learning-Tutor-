@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marg — start a session</title>
+  <title>Marg — JEE and NEET doubts</title>
   <script>
     // Public config read by js/config.js — not a secret, just where this
     // deployment's backend and Neon Auth project live. Override both for a
@@ -29,47 +29,54 @@
   <header><div id="shell"></div></header>
 
   <main class="app-container-narrow page-enter">
-    <div class="spread" style="margin-bottom: var(--sp-5);">
-      <h1 style="font-size: var(--text-xl);">What are you stuck on?</h1>
-      <button class="btn btn-quiet" id="concept-btn">
-        <span id="concept-icon"></span> Ask a concept
-      </button>
+    <div class="segmented" id="exam-switch" role="group" aria-label="Which exam?">
+      <button type="button" data-exam="jee">JEE</button>
+      <button type="button" data-exam="neet">NEET</button>
     </div>
 
-    <section class="stack">
-      <div>
-        <p class="eyebrow" style="margin-bottom: var(--sp-3);">Pick a subject</p>
-        <div class="subjects-grid" id="subjects-grid">
-          <div class="skeleton skeleton-card"></div>
-          <div class="skeleton skeleton-card"></div>
-          <div class="skeleton skeleton-card"></div>
-          <div class="skeleton skeleton-card"></div>
-        </div>
+    <section class="card home-card" aria-labelledby="doubt-title">
+      <h1 id="doubt-title">Stuck on a question?</h1>
+      <p class="text-dim">Take a photo of it. Marg solves it with you, one step at a time.</p>
+      <div class="photo-actions">
+        <button class="btn btn-accent btn-block" id="camera-btn" type="button"><span id="camera-icon"></span> Take a photo</button>
+        <button class="btn btn-ghost btn-block" id="upload-btn" type="button">Upload a photo</button>
       </div>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+      <input type="file" id="upload-input" accept="image/*" hidden />
+      <div id="photo-preview" class="photo-preview" hidden></div>
+      <p id="photo-status" class="text-dim" role="status" hidden></p>
 
-      <div class="composer-card card">
-        <textarea id="problem-input" rows="3" placeholder="Type the problem in your own words, or paste your working…"></textarea>
-        <div id="photo-preview" class="photo-preview" hidden></div>
-        <p class="field-error" id="composer-error" hidden></p>
-        <div class="spread composer-card__actions">
-          <button class="btn-icon" id="photo-btn" type="button" title="Snap a photo of the page" hidden>
-            <span id="camera-icon"></span>
-          </button>
-          <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
-          <button class="btn btn-accent" id="start-session-btn">Start a session</button>
-        </div>
-      </div>
+      <label class="field-label" for="problem-input">Or type the question</label>
+      <textarea class="input" id="problem-input" rows="3" placeholder="Type or paste your question here"></textarea>
 
+      <p class="field-label">Subject</p>
+      <div class="chips" id="subject-chips"></div>
+
+      <p class="field-error" id="composer-error" role="alert" hidden></p>
+      <button class="btn btn-accent btn-block btn-lg" id="start-session-btn" type="button">Solve it with me</button>
       <div id="refusal-banner" class="bubble bubble-assistant refused" hidden></div>
-
-      <div>
-        <p class="eyebrow" style="margin-bottom: var(--sp-3);">Your sessions</p>
-        <div id="sessions-list" class="stack">
-          <div class="skeleton skeleton-card"></div>
-          <div class="skeleton skeleton-card"></div>
-        </div>
-      </div>
     </section>
+
+    <section class="card home-card" aria-labelledby="practice-title">
+      <h2 id="practice-title">Practise a chapter</h2>
+      <label class="field-label" for="chapter-select">Chapter (subject picked above)</label>
+      <select class="input" id="chapter-select"></select>
+      <label class="field-label" for="difficulty-select">Level</label>
+      <select class="input" id="difficulty-select">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button class="btn btn-ghost btn-block" id="question-btn" type="button">Give me a question</button>
+      <p class="text-faint small">Questions are written by AI in exam style. They are not previous year papers and may contain mistakes.</p>
+    </section>
+
+    <button class="btn btn-quiet btn-block" id="concept-btn" type="button">Explain a concept to me</button>
+
+    <h2 class="list-title">Continue where you left off</h2>
+    <div id="sessions-list" class="stack"><div class="skeleton skeleton-card"></div></div>
+
+    <p class="small text-faint foot"><a href="privacy.html">Privacy, sign out and delete my data</a></p>
   </main>
 
   <!-- Concept explainer modal -->
@@ -109,10 +116,10 @@
   <div class="modal-backdrop" id="photo-modal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h2>Pick a problem</h2>
-        <button class="btn-icon" id="photo-modal-close"><span id="close-icon-2"></span></button>
+        <h2>Which question?</h2>
+        <button class="btn-icon" id="photo-modal-close" aria-label="Close"><span id="close-icon-2"></span></button>
       </div>
-      <p class="text-dim" style="margin-bottom: var(--sp-4);">Marg found these on the page — choose one to work on.</p>
+      <p class="text-dim" style="margin-bottom: var(--sp-4);">Marg found more than one. Pick the one you want.</p>
       <div id="photo-problems-list" class="stack"></div>
     </div>
   </div>

@@ -57,6 +57,9 @@ document.getElementById('delete-icon').innerHTML = icons.trash({ size: 16 });
 document.getElementById('hint-icon').innerHTML = icons.lightbulb({ size: 14 });
 document.getElementById('send-icon').innerHTML = icons.send({ size: 18 });
 
+// On a phone the steps start folded so the chat is in view.
+document.getElementById('steps-details').open = window.matchMedia('(min-width: 768px)').matches;
+
 el.backBtn.addEventListener('click', () => { window.location.href = 'app.html'; });
 
 // ---------------------------------------------------------------------------
@@ -159,7 +162,7 @@ function updateRevealButton(session) {
     return;
   }
   el.revealBtn.hidden = false;
-  el.revealBtn.textContent = (session.revealCount ?? 0) >= 1 ? 'Show me anyway' : 'Show me the answer';
+  el.revealBtn.textContent = (session.revealCount ?? 0) >= 1 ? 'Show solution now' : 'Show solution';
 }
 
 el.revealBtn.addEventListener('click', async () => {
@@ -173,7 +176,7 @@ el.revealBtn.addEventListener('click', async () => {
       el.revealBtn.hidden = true;
       if (result.steps) updateSteps(result.steps);
     } else if (result.revealAvailable) {
-      el.revealBtn.textContent = 'Show me anyway';
+      el.revealBtn.textContent = 'Show solution now';
     } else {
       el.revealBtn.hidden = true;
     }
@@ -256,7 +259,7 @@ async function handleSend() {
       stopStreamingBubble(bubble);
       if (revealAvailable && !answerPolicyNever && !answerAlreadyRevealed) {
         el.revealBtn.hidden = false;
-        el.revealBtn.textContent = 'Show me anyway';
+        el.revealBtn.textContent = 'Show solution now';
       }
       setComposerBusy(false);
       cancelStream = null;
@@ -454,3 +457,29 @@ el.deleteBtn.addEventListener('click', async () => {
     }
   }
 })();
+
+// Every AI reply can be reported — Play Store requires it for AI content.
+function addReportButtons() {
+  el.transcript.querySelectorAll('.bubble-assistant:not([data-report])').forEach((bubble) => {
+    bubble.dataset.report = '1';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'report-btn';
+    button.textContent = 'Report a wrong or bad reply';
+    button.addEventListener('click', async () => {
+      const text = (bubble.querySelector('.bubble-text') ?? bubble).textContent.trim();
+      if (!text) return;
+      button.disabled = true;
+      try {
+        await marg.report(sessionId, text.slice(0, 4000));
+        button.textContent = 'Reported. Thank you.';
+      } catch {
+        button.disabled = false;
+        toast('Could not send the report. Try again.', { variant: 'danger' });
+      }
+    });
+    bubble.after(button);
+  });
+}
+new MutationObserver(addReportButtons).observe(el.transcript, { childList: true });
+addReportButtons();

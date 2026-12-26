@@ -203,6 +203,18 @@ export class MargClient {
     return this.#request(`/practice/${setId}/submit`, { method: 'POST', body: { answers } });
   }
 
+  // --- Exam practice, safety, account ---
+  generateQuestion(exam, subjectId, chapter, difficulty) {
+    return this.#request('/questions', { method: 'POST', body: { exam, subjectId, chapter, difficulty } });
+  }
+  report(sessionId, content) {
+    return this.#request('/reports', { method: 'POST', body: { sessionId, content } });
+  }
+  async deleteAccount() {
+    await this.#request('/auth/me', { method: 'DELETE', retry: false });
+    this.signOut();
+  }
+
   // --- Concepts ---
   explainConcept(subjectId, concept, depth = 'standard') {
     return this.#request('/concepts/explain', { method: 'POST', body: { subjectId, concept, depth } });

@@ -10,6 +10,19 @@ import { QuestionSchema, questionJsonSchema } from '../ai/schemas.js';
 
 const EXAMS = { jee: 'JEE Main', neet: 'NEET UG' };
 
+const MCQ = 'Single correct option, four options labelled (A) to (D), each on its own line.';
+
+/** The formats each exam uses. One is picked at random for variety. */
+const STYLES = {
+  jee: [MCQ, 'Numerical value type: no options, the answer is a number. Say how to round it.'],
+  neet: [
+    MCQ,
+    'Assertion-Reason type: give "Assertion (A):" and "Reason (R):" lines, then four options labelled (A) to (D) about whether each is true and whether R explains A.',
+    'Two-statement type: give "Statement I:" and "Statement II:", then four options labelled (A) to (D) about which are correct.',
+    'Match the column type: List I with four items, List II with four items, then four options labelled (A) to (D).',
+  ],
+};
+
 /**
  * @param {object} options
  * @param {'jee'|'neet'} options.exam
@@ -20,14 +33,17 @@ const EXAMS = { jee: 'JEE Main', neet: 'NEET UG' };
  * @returns {Promise<string>} The question text. The answer is not included.
  */
 export async function generateQuestion({ exam, subjectId, chapter, difficulty, signal }) {
+  const style = STYLES[exam][Math.floor(Math.random() * STYLES[exam].length)];
   const { question } = await generateStructured({
     schemaName: 'question',
     jsonSchema: questionJsonSchema,
     zodSchema: QuestionSchema,
     system: `You write one original ${EXAMS[exam]} style practice question.
-Single correct option, four options labelled (A) to (D), solvable without a figure.
+${style}
+It must be solvable without a figure.
 Do not copy a real past paper question. Do not give the answer or any hint.
-Check that exactly one option is correct.
+Work it out first and check that there is exactly one correct answer.
+Put a real line break before every option, statement and list item.
 Plain text only: no Markdown and no LaTeX. Write maths like x^2, sqrt(9), 1/2.`,
     messages: [{ role: 'user', content: `Subject: ${subjectId}. Chapter: ${chapter}. Difficulty: ${difficulty}.` }],
     temperature: 0.9,

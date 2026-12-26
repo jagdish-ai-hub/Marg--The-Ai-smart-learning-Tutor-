@@ -112,6 +112,9 @@ Also produce:
 The finalAnswer is stored privately and is NOT shown to the student until they
 unlock it, so give the real answer — do not hedge or leave it blank.
 
+If the problem has answer options, keep every option in the restated problem.
+Write maths as plain text, like x^2 and sqrt(9). No LaTeX and no Markdown.
+
 Reply with JSON only.`;
 }
 

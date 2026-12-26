@@ -80,7 +80,7 @@ header:has(.shell-inner) {
 }
 
 @media (max-width: 640px) {
-  .shell-nav__link span:last-child { display: none; }
+  .shell-nav__link span:last-child { font-size: var(--text-xs); }
   .shell-nav__link { padding: var(--sp-2); }
   .shell-account-slot #shell-signin-btn span:last-child,
   .shell-account-slot .shell-account span:last-child { display: none; }
@@ -365,3 +365,29 @@ header:has(.shell-inner) {
 }
 .weakness-card__body h4 { margin-bottom: var(--sp-1); }
 .weakness-card__examples { margin-top: var(--sp-2); font-size: var(--text-xs); color: var(--text-faint); font-style: italic; }
+
+/* --- JEE/NEET home --- */
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1); padding: var(--sp-1); margin-bottom: var(--sp-4);
+  background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.segmented button { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-dim); font-weight: 700; }
+.segmented button.is-active { background: var(--accent); color: var(--accent-ink); }
+.home-card { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.home-card h1, .home-card h2 { font-size: var(--text-lg); margin: 0; }
+.home-card p { margin: 0; }
+.home-card textarea.input { resize: vertical; }
+.photo-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+.field-label { font-size: var(--text-sm); font-weight: 700; margin: var(--sp-2) 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.chip { min-height: 44px; padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: transparent; color: var(--text); }
+.chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.list-title { font-size: var(--text-base); margin: var(--sp-5) 0 var(--sp-3); }
+.small { font-size: var(--text-xs); }
+.foot { text-align: center; margin-top: var(--sp-6); }
+.foot a { color: inherit; }
+.report-btn { align-self: flex-start; background: none; border: 0; padding: var(--sp-1) 0; color: var(--text-faint); font-size: var(--text-xs); text-decoration: underline; }
+.step-card__problem, .bubble { white-space: pre-wrap; }
+#step-card summary { cursor: pointer; font-weight: 700; padding-block: var(--sp-2); }
+@media (max-width: 767px) {
+  .transcript { min-height: 0; }
+  .step-card__problem { font-family: var(--font-body); font-size: var(--text-base); }
+}

@@ -39,16 +39,19 @@
 
   <main class="session-layout page-enter">
     <section class="step-card card" id="step-card">
-      <p class="step-card__label">SESSION · <span id="subject-label"></span></p>
+      <p class="step-card__label"><span id="subject-label"></span></p>
       <h2 id="restated-problem" class="step-card__problem"></h2>
+      <details id="steps-details" open>
+      <summary>Show the steps</summary>
       <ol class="step-list" id="step-list">
         <li class="skeleton skeleton-line w-80"></li>
         <li class="skeleton skeleton-line w-60"></li>
         <li class="skeleton skeleton-line w-80"></li>
       </ol>
+      </details>
       <div class="progress-bar" id="progress-bar"></div>
       <button class="btn btn-ghost btn-block btn-sm" id="practice-btn" style="margin-top: var(--sp-4);" hidden>
-        5 more like this
+        Practise 5 similar questions
       </button>
     </section>
 
@@ -57,8 +60,8 @@
 
       <footer class="composer">
         <div class="mode-toggle" id="mode-toggle">
-          <button type="button" data-mode="ask" class="is-active">Ask</button>
-          <button type="button" data-mode="check">Check my work</button>
+          <button type="button" data-mode="ask" class="is-active">Ask a doubt</button>
+          <button type="button" data-mode="check">Check my answer</button>
         </div>
         <textarea id="composer-input" rows="2" placeholder="Type your question, or paste your working…"></textarea>
         <div class="spread composer-footer-actions">
@@ -66,9 +69,9 @@
             <button class="btn btn-ghost btn-sm" id="hint-btn">
               <span id="hint-icon"></span> Hint
             </button>
-            <button class="btn btn-ghost btn-sm" id="reveal-btn">Show me the answer</button>
+            <button class="btn btn-ghost btn-sm" id="reveal-btn">Show solution</button>
           </div>
-          <button class="btn btn-accent" id="send-btn">
+          <button class="btn btn-accent" id="send-btn" aria-label="Send">
             <span id="send-icon"></span>
           </button>
         </div>

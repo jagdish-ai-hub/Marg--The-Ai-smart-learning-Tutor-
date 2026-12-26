@@ -49,10 +49,10 @@ export function renderShell(active, marg) {
         </a>
         <nav class="shell-nav">
           <a href="app.html" class="shell-nav__link${active === 'home' ? ' is-active' : ''}">
-            ${icons.home({ size: 18 })}<span>Home</span>
+            ${icons.home({ size: 18 })}<span>Practice</span>
           </a>
           <a href="insights.html" class="shell-nav__link${active === 'insights' ? ' is-active' : ''}">
-            ${icons.chart({ size: 18 })}<span>Insights</span>
+            ${icons.chart({ size: 18 })}<span>My progress</span>
           </a>
         </nav>
         <div class="shell-account-slot">${accountHtml}</div>
@@ -69,6 +69,13 @@ export function renderShell(active, marg) {
   };
 
   paint();
+
+  // No sign-in button on a server that has no sign-in set up.
+  if (marg && googleAuth.isConfigured) {
+    marg.getProviders()
+      .then(({ signIn }) => { if (signIn === false) document.getElementById('shell-signin-btn')?.remove(); })
+      .catch(() => {});
+  }
 
   // A page can load straight into an already-completed Google redirect —
   // Better Auth's session cookie is already set, but Marg has not exchanged

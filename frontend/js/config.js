@@ -9,10 +9,10 @@
  * const marg = new MargClient(API_BASE);
  */
 
-// Defaults to the backend's own dev port. Override by setting
-// `window.MARG_API_BASE` before this module loads (e.g. a small inline
-// <script> in the HTML <head>) if the backend runs somewhere else.
-export const API_BASE = window.MARG_API_BASE ?? 'http://localhost:4000';
+// The backend serves this app itself, so the API is normally at the same
+// address. Port 5173 means someone is running a separate static server.
+export const API_BASE = window.MARG_API_BASE
+  ?? (location.port === '5173' ? `${location.protocol}//${location.hostname}:4000` : location.origin);
 
 // Neon Auth's base URL — this is where "Sign in with Google" actually runs.
 // It is public (the same way API_BASE is), not a secret: it is baked into

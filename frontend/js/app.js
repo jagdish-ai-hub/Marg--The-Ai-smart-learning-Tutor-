@@ -9,7 +9,8 @@ import { API_BASE } from './config.js';
 import { icons } from './icons.js';
 import { escapeHtml, timeAgo, toast } from './format.js';
 import { renderShell } from './shell.js';
-import { renderSubjectTiles, accentClass } from './subjects-ui.js';
+import { accentClass } from './subjects-ui.js';
+import { EXAMS } from './syllabus.js';
 import { registerServiceWorker } from './pwa.js';
 
 registerServiceWorker();
@@ -19,157 +20,208 @@ renderShell('home', marg);
 
 /** @type {Map<string, object>} subjectId -> subject, filled once subjects load */
 const subjectsById = new Map();
-// A hash, not a query string — see the comment in subjects-ui.js: some static
-// hosts 301-redirect "?query=strings" away, but a hash never reaches the server.
-let selectedSubjectId = decodeURIComponent(location.hash.slice(1)) || null;
 
-const el = {
-  subjectsGrid: document.getElementById('subjects-grid'),
-  problemInput: document.getElementById('problem-input'),
-  composerError: document.getElementById('composer-error'),
-  startBtn: document.getElementById('start-session-btn'),
-  refusalBanner: document.getElementById('refusal-banner'),
-  sessionsList: document.getElementById('sessions-list'),
-  photoBtn: document.getElementById('photo-btn'),
-  photoInput: document.getElementById('photo-input'),
-  photoPreview: document.getElementById('photo-preview'),
-  photoModal: document.getElementById('photo-modal'),
-  photoProblemsList: document.getElementById('photo-problems-list'),
-  conceptBtn: document.getElementById('concept-btn'),
-  conceptModal: document.getElementById('concept-modal'),
-  conceptForm: document.getElementById('concept-form'),
-  conceptResult: document.getElementById('concept-result'),
-  conceptSubject: document.getElementById('concept-subject'),
-  conceptText: document.getElementById('concept-text'),
-  conceptDepth: document.getElementById('concept-depth'),
-  conceptSubmit: document.getElementById('concept-submit'),
-  conceptAgain: document.getElementById('concept-again'),
-  conceptAnswer: document.getElementById('concept-answer'),
-};
+/** Remembered choices are a convenience only; storage may be unavailable. */
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* ignore */ } };
+const recall = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 
-document.getElementById('concept-icon').innerHTML = icons.circleQuestion({ size: 16 });
+let exam = EXAMS[recall('marg_exam')] ? recall('marg_exam') : 'jee';
+let subjectId = 'physics';
+
+const el = Object.fromEntries(Object.entries({
+  examSwitch: 'exam-switch', chips: 'subject-chips', chapter: 'chapter-select', difficulty: 'difficulty-select',
+  questionBtn: 'question-btn', problemInput: 'problem-input', composerError: 'composer-error',
+  startBtn: 'start-session-btn', refusalBanner: 'refusal-banner', sessionsList: 'sessions-list',
+  cameraBtn: 'camera-btn', uploadBtn: 'upload-btn', cameraInput: 'camera-input', uploadInput: 'upload-input',
+  photoPreview: 'photo-preview', photoStatus: 'photo-status', photoModal: 'photo-modal',
+  photoProblemsList: 'photo-problems-list', conceptBtn: 'concept-btn', conceptModal: 'concept-modal',
+  conceptForm: 'concept-form', conceptResult: 'concept-result', conceptSubject: 'concept-subject',
+  conceptText: 'concept-text', conceptDepth: 'concept-depth', conceptSubmit: 'concept-submit',
+  conceptAgain: 'concept-again', conceptAnswer: 'concept-answer',
+}).map(([key, id]) => [key, document.getElementById(id)]));
+
 document.getElementById('camera-icon').innerHTML = icons.camera({ size: 18 });
 document.getElementById('close-icon-1').innerHTML = icons.close({ size: 18 });
 document.getElementById('close-icon-2').innerHTML = icons.close({ size: 18 });
 
-/** Shows a message near the composer's own error slot rather than a toast. */
 function setComposerError(message) {
   el.composerError.textContent = message ?? '';
   el.composerError.hidden = !message;
 }
 
+/** A message a student can act on, instead of a reference number. */
+function friendly(err) {
+  if (err.code === 'VALIDATION_FAILED') return err.details?.fields?.[0]?.message ?? err.message;
+  if (err.code === 'RATE_LIMITED' || isQuotaError(err)) return err.message;
+  if (err.code?.startsWith('PROVIDER')) return 'Marg is busy right now. Wait a minute and try again.';
+  return 'Could not reach Marg. Check your internet and try again.';
+}
+
 // ---------------------------------------------------------------------------
-// Subjects + provider capabilities
+// Exam, subject and chapter
 // ---------------------------------------------------------------------------
+
+function renderPickers() {
+  const { subjects } = EXAMS[exam];
+  if (!subjects[subjectId]) subjectId = Object.keys(subjects)[0];
+
+  el.examSwitch.querySelectorAll('button').forEach((btn) => {
+    const active = btn.dataset.exam === exam;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  el.chips.innerHTML = Object.entries(subjects).map(([id, [label]]) => `
+    <button type="button" class="chip${id === subjectId ? ' is-active' : ''}" data-subject-id="${id}" aria-pressed="${id === subjectId}">${label}</button>
+  `).join('');
+  el.chapter.innerHTML = subjects[subjectId][1]
+    .map((chapter) => `<option>${escapeHtml(chapter)}</option>`).join('');
+}
+
+el.examSwitch.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-exam]');
+  if (!btn) return;
+  exam = btn.dataset.exam;
+  remember('marg_exam', exam);
+  renderPickers();
+});
+
+el.chips.addEventListener('click', (e) => {
+  const chip = e.target.closest('button[data-subject-id]');
+  if (!chip) return;
+  subjectId = chip.dataset.subjectId;
+  setComposerError(null);
+  renderPickers();
+});
 
 async function loadSubjects() {
   const { subjects } = await marg.getSubjects();
   subjects.forEach((subject) => subjectsById.set(subject.id, subject));
-
-  renderSubjectTiles(el.subjectsGrid, subjects, (id) => {
-    selectedSubjectId = id;
-    setComposerError(null);
-  }, selectedSubjectId);
-
   el.conceptSubject.innerHTML = subjects
     .map((s) => `<option value="${s.id}">${escapeHtml(s.label)}</option>`)
     .join('');
 }
 
-async function checkVisionSupport() {
-  try {
-    const { supportsVision } = await marg.getProviders();
-    el.photoBtn.hidden = !supportsVision;
-  } catch {
-    el.photoBtn.hidden = true;
-  }
-}
-
 // ---------------------------------------------------------------------------
-// Composer: create a session
+// Start solving
 // ---------------------------------------------------------------------------
 
-async function handleStartSession() {
-  const problem = el.problemInput.value.trim();
+async function startSession(problem, button) {
+  const label = button.textContent;
   setComposerError(null);
   el.refusalBanner.hidden = true;
-
-  if (!selectedSubjectId) return setComposerError('Pick a subject first.');
-  if (problem.length < 3) return setComposerError('Tell Marg a bit more about what you\'re stuck on.');
-
-  el.startBtn.disabled = true;
-  el.startBtn.textContent = 'Working out where to start…';
+  button.disabled = true;
+  button.textContent = 'Getting the steps ready…';
 
   try {
-    const result = await marg.createSession(selectedSubjectId, problem);
-
+    const result = await marg.createSession(subjectId, problem);
     if (result.refused) {
       el.refusalBanner.hidden = false;
       el.refusalBanner.textContent = result.message.content;
       return;
     }
-
     window.location.href = `session.html#${encodeURIComponent(result.session.id)}`;
   } catch (err) {
-    if (err.code === 'VALIDATION_FAILED') {
-      setComposerError(err.details?.fields?.[0]?.message ?? err.message);
-    } else if (err.code === 'RATE_LIMITED' || isQuotaError(err)) {
-      // The backend's own message already says exactly what to do next —
-      // sign in for more today, or come back tomorrow.
-      setComposerError(err.message);
-    } else {
-      toast(`Marg couldn't start that session. Reference: ${err.requestId ?? 'n/a'}`, { variant: 'danger' });
-    }
+    setComposerError(friendly(err));
+    el.composerError.scrollIntoView({ block: 'center' });
   } finally {
-    el.startBtn.disabled = false;
-    el.startBtn.textContent = 'Start a session';
+    button.disabled = false;
+    button.textContent = label;
   }
 }
 
-el.startBtn.addEventListener('click', handleStartSession);
+el.startBtn.addEventListener('click', () => {
+  const problem = el.problemInput.value.trim();
+  if (problem.length < 3) {
+    setComposerError('Take a photo or type your question first.');
+    return el.problemInput.focus();
+  }
+  return startSession(problem, el.startBtn);
+});
 
-// ---------------------------------------------------------------------------
-// Photo upload -> transcribe -> pick a problem
-// ---------------------------------------------------------------------------
-
-el.photoBtn.addEventListener('click', () => el.photoInput.click());
-
-el.photoInput.addEventListener('change', async () => {
-  const file = el.photoInput.files[0];
-  if (!file) return;
-
-  el.photoPreview.hidden = false;
-  el.photoPreview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Uploaded page" />`;
-  el.startBtn.disabled = true;
-  el.startBtn.textContent = 'Reading the page…';
-
+el.questionBtn.addEventListener('click', async () => {
+  el.questionBtn.disabled = true;
+  el.questionBtn.textContent = 'Writing a question…';
   try {
-    const { subjectId, problems, studentWorking } = await marg.transcribe(file);
-
-    if (subjectId && subjectsById.has(subjectId)) {
-      selectedSubjectId = subjectId;
-      renderSubjectTiles(el.subjectsGrid, [...subjectsById.values()], (id) => { selectedSubjectId = id; }, selectedSubjectId);
-    }
-
-    if (problems.length === 0) {
-      toast('Marg couldn\'t make out a problem in that photo — try typing it instead.', { variant: 'danger' });
-      return;
-    }
-
-    if (problems.length === 1) {
-      el.problemInput.value = studentWorking ? `${problems[0].text}\n\nMy working: ${studentWorking}` : problems[0].text;
-      return;
-    }
-
-    openProblemPicker(problems, studentWorking);
+    const { question } = await marg.generateQuestion(exam, subjectId, el.chapter.value, el.difficulty.value);
+    el.problemInput.value = question;
+    el.problemInput.rows = 9;
+    setComposerError(null);
+    el.problemInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } catch (err) {
-    toast(err.message ?? 'Could not read that photo.', { variant: 'danger' });
+    toast(friendly(err), { variant: 'danger' });
   } finally {
-    el.startBtn.disabled = false;
-    el.startBtn.textContent = 'Start a session';
-    el.photoInput.value = '';
+    el.questionBtn.disabled = false;
+    el.questionBtn.textContent = 'Give me a question';
   }
 });
+
+// ---------------------------------------------------------------------------
+// Photo -> read it -> show the text for checking
+// ---------------------------------------------------------------------------
+
+/** Phone photos are huge; a smaller JPEG uploads faster and reads just as well. */
+async function shrink(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return blob ? new File([blob], 'question.jpg', { type: 'image/jpeg' }) : file;
+  } catch {
+    return file;
+  }
+}
+
+function setPhotoStatus(message) {
+  el.photoStatus.textContent = message ?? '';
+  el.photoStatus.hidden = !message;
+}
+
+function useProblem(problem, studentWorking) {
+  el.problemInput.value = studentWorking ? `${problem.text}\n\nMy working: ${studentWorking}` : problem.text;
+  el.problemInput.rows = 7;
+  setPhotoStatus('Check the question below. Fix anything Marg misread, then tap "Solve it with me".');
+}
+
+async function readPhoto(input) {
+  const [file] = input.files;
+  input.value = '';
+  if (!file) return;
+
+  setComposerError(null);
+  el.photoPreview.hidden = false;
+  el.photoPreview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Your photo" />`;
+  el.cameraBtn.disabled = el.uploadBtn.disabled = true;
+  setPhotoStatus('Reading your photo…');
+
+  try {
+    const { subjectId: found, problems, studentWorking } = await marg.transcribe(await shrink(file));
+    if (found && EXAMS[exam].subjects[found]) {
+      subjectId = found;
+      renderPickers();
+    }
+    if (problems.length === 0) {
+      setPhotoStatus('Marg could not read a question there. Try a closer, brighter photo.');
+    } else if (problems.length === 1) {
+      useProblem(problems[0], studentWorking);
+    } else {
+      setPhotoStatus(null);
+      openProblemPicker(problems, studentWorking);
+    }
+  } catch (err) {
+    setPhotoStatus(friendly(err));
+  } finally {
+    el.cameraBtn.disabled = el.uploadBtn.disabled = false;
+  }
+}
+
+el.cameraBtn.addEventListener('click', () => el.cameraInput.click());
+el.uploadBtn.addEventListener('click', () => el.uploadInput.click());
+el.cameraInput.addEventListener('change', () => readPhoto(el.cameraInput));
+el.uploadInput.addEventListener('change', () => readPhoto(el.uploadInput));
 
 function openProblemPicker(problems, studentWorking) {
   el.photoProblemsList.innerHTML = problems.map((p, i) => `
@@ -181,8 +233,7 @@ function openProblemPicker(problems, studentWorking) {
 
   el.photoProblemsList.querySelectorAll('button[data-index]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const problem = problems[Number(btn.dataset.index)];
-      el.problemInput.value = studentWorking ? `${problem.text}\n\nMy working: ${studentWorking}` : problem.text;
+      useProblem(problems[Number(btn.dataset.index)], studentWorking);
       closeModal(el.photoModal);
     });
   });
@@ -318,8 +369,8 @@ function renderEmptySessions() {
   el.sessionsList.innerHTML = `
     <div class="empty-state card">
       <div class="empty-icon">${icons.circleQuestion({ size: 40 })}</div>
-      <h3>No sessions yet</h3>
-      <p>Pick a subject above and bring Marg something you're stuck on.</p>
+      <h3>Nothing yet</h3>
+      <p>Your solved questions will show up here.</p>
     </div>
   `;
 }
@@ -357,6 +408,11 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 
 (async function init() {
-  await marg.ready();
-  await Promise.all([loadSubjects(), checkVisionSupport(), loadSessions()]);
+  renderPickers();
+  try {
+    await marg.ready();
+    await Promise.all([loadSubjects(), loadSessions()]);
+  } catch {
+    setComposerError('Could not reach Marg. Check your internet and reload.');
+  }
 })();
