@@ -1,7 +1,7 @@
 {
-  "name": "Marg — JEE and NEET doubts",
-  "short_name": "Marg",
-  "description": "An AI tutor that shows its work. Breaks every problem into steps, checks your reasoning, and circles exactly where it went right.",
+  "name": "Marg: JEE & NEET AI Tutor",
+  "short_name": "Marg JEE NEET",
+  "description": "Snap a JEE or NEET question and solve it step by step with an AI tutor.",
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,9 @@
   "background_color": "#0d1512",
   "theme_color": "#0d1512",
   "lang": "en",
-  "categories": ["education"],
+  "categories": [
+    "education"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -42,14 +44,24 @@
       "short_name": "New session",
       "description": "Jump straight to picking a subject and describing a problem",
       "url": "app.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Insights",
       "short_name": "Insights",
       "description": "See your recurring mistake patterns",
       "url": "insights.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

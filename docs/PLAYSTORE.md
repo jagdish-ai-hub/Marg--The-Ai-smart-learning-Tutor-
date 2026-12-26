@@ -33,3 +33,34 @@ updating the website updates the app.
 ## Questions and copyright
 Practice questions are written by AI and labelled that way. No previous year
 papers are stored or shown as such. Do not add them without permission.
+
+## Store listing (copy into Play Console)
+
+**App name** (30 characters max)
+
+    Marg: JEE & NEET AI Tutor
+
+**Short description** (80 characters max)
+
+    Snap a JEE or NEET question and solve it step by step with an AI tutor.
+
+**Full description**
+
+    Stuck on a JEE or NEET question? Take a photo of it, or type it. Marg is an
+    AI tutor that solves it with you instead of just handing you the answer.
+
+    - Photo of a question from your book or notebook
+    - The solution broken into steps, so you try each one
+    - Check your working and see the step where it went wrong
+    - Hints when you are stuck, full solution when you need it
+    - Chapter practice for Physics, Chemistry, Maths and Biology
+    - Exam-style questions, including numerical, assertion-reason and matching
+    - See the mistakes you repeat
+
+    Practice questions and replies are written by AI and can be wrong. Check
+    important answers against your textbook. These are not previous year papers.
+
+    Marg is not affiliated with, or endorsed by, NTA or any exam authority.
+    For users aged 18 and above.
+
+**Category:** Education
