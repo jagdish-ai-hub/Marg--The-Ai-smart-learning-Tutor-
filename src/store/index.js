@@ -131,6 +131,9 @@ export const store = {
     },
   },
 
+  /** Guests only — signed-in deletion is in `services/accountService.js`. */
+  deleteGuest: memoryStore.deleteGuest,
+
   /** Wipes the in-memory half only. Used by tests; never called in production. */
   reset: memoryStore.reset,
 };

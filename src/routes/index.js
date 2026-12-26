@@ -89,6 +89,35 @@ v1.post('/auth/refresh', generalLimiter, requireAuth, asyncHandler(authControlle
 /** Returns the current user. Handy as a "is my token still good?" check. */
 v1.get('/auth/me', generalLimiter, requireAuth, asyncHandler(authController.me));
 
+v1.delete('/auth/me', generalLimiter, requireAuth, asyncHandler(extrasController.deleteAccount));
+
+/** One AI-written exam-style question for a chapter. */
+v1.post(
+  '/questions',
+  aiLimiter,
+  requireAuth,
+  validateBody(z.object({
+    exam: z.enum(['jee', 'neet']),
+    subjectId: z.enum(['mathematics', 'physics', 'chemistry', 'biology']),
+    chapter: z.string().trim().min(2).max(120),
+    difficulty: z.enum(['easy', 'medium', 'hard']).default('medium'),
+  })),
+  asyncHandler(enforceMessageQuota),
+  asyncHandler(extrasController.question),
+);
+
+/** Flag an AI reply. Play Store requires this for AI-generated content. */
+v1.post(
+  '/reports',
+  generalLimiter,
+  requireAuth,
+  validateBody(z.object({
+    sessionId: z.string().max(60).optional(),
+    content: z.string().trim().min(1).max(4000),
+  })),
+  asyncHandler(extrasController.report),
+);
+
 // --- Reference data ----------------------------------------------------------
 
 /** The eight subjects. No auth: the landing page renders these before signup. */

@@ -247,6 +247,20 @@ export const practiceJsonSchema = {
 };
 
 // ---------------------------------------------------------------------------
+// Exam-style question — "give me a question from this chapter"
+// ---------------------------------------------------------------------------
+
+/** One freshly written practice question. */
+export const QuestionSchema = z.object({ question: z.string().min(1) });
+
+/** @see QuestionSchema */
+export const questionJsonSchema = {
+  type: 'object',
+  properties: { question: { type: 'string' } },
+  required: ['question'],
+};
+
+// ---------------------------------------------------------------------------
 // Vision — a photo of a worksheet
 // ---------------------------------------------------------------------------
 

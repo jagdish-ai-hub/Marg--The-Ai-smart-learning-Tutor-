@@ -373,6 +373,21 @@ export function createMemoryStore() {
       },
     },
 
+    /** Removes a guest and everything they made. */
+    async deleteGuest(userId) {
+      for (const [id, session] of sessions) {
+        if (session.userId !== userId) continue;
+        sessions.delete(id);
+        messages.delete(id);
+        steps.delete(id);
+      }
+      for (const [id, set] of practiceSets) {
+        if (set.userId === userId) practiceSets.delete(id);
+      }
+      mistakes.delete(userId);
+      users.delete(userId);
+    },
+
     /**
      * Wipes everything. Used by tests between cases; never called in production.
      *

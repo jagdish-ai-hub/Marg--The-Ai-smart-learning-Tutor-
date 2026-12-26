@@ -11,6 +11,9 @@ import * as practiceService from '../services/practiceService.js';
 import * as conceptService from '../services/conceptService.js';
 import * as insightsService from '../services/insightsService.js';
 import * as visionService from '../services/visionService.js';
+import * as questionService from '../services/questionService.js';
+import * as accountService from '../services/accountService.js';
+import { logger } from '../utils/logger.js';
 import { toPublicPracticeSet } from '../utils/serialize.js';
 import { ApiError, ErrorCodes } from '../utils/ApiError.js';
 
@@ -163,4 +166,21 @@ export async function transcribe(req, res) {
   });
 
   res.ok(result);
+}
+
+/** `POST /api/v1/questions` — one AI-written, exam-style question. */
+export async function question(req, res) {
+  res.ok({ question: await questionService.generateQuestion(req.body) }, 201);
+}
+
+/** `POST /api/v1/reports` — a student flags an AI reply as wrong or harmful. */
+export async function report(req, res) {
+  logger.warn('AI reply reported', { userId: req.user.id, ...req.body });
+  res.ok({ received: true }, 201);
+}
+
+/** `DELETE /api/v1/auth/me` — delete the account and its data. */
+export async function deleteAccount(req, res) {
+  await accountService.deleteAccount(req.user);
+  res.ok({ deleted: true });
 }

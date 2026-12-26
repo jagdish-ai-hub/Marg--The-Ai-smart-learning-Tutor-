@@ -15,6 +15,7 @@
  *   7. errorHandler — must be last; Express only sends errors here
  */
 
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -78,7 +79,13 @@ export function createApp() {
     // gets in the way of tools like Swagger UI added later.
     contentSecurityPolicy: false,
   }));
-  app.use(cors(buildCorsOptions()));
+  app.use(cors((req, callback) => {
+    // The app is served by this same server, so its own origin is always fine.
+    const origin = req.get('origin');
+    let sameOrigin = false;
+    try { sameOrigin = Boolean(origin) && new URL(origin).host === req.get('host'); } catch { /* "null" origin */ }
+    callback(null, sameOrigin ? { origin: true } : buildCorsOptions());
+  }));
 
   // 5 MB covers a long pasted attempt with room to spare. Photos go through
   // multipart upload instead, which has its own separate limit.
@@ -86,20 +93,24 @@ export function createApp() {
 
   app.use(requestId);
 
-  /**
-   * A friendly root response, so hitting the bare URL in a browser tells you
-   * what this is rather than returning a bare 404.
-   */
-  app.get('/', (req, res) => {
-    res.ok({
-      name: 'Marg API',
-      description: 'Backend for Marg — an AI tutor that shows its work.',
-      version: 'v1',
-      docs: 'See docs/API.md and docs/FRONTEND-GUIDE.md in the repository.',
-      health: '/health',
-      apiRoot: '/api/v1',
-    });
+  // Proves to Android that the Play Store app and this website have one owner.
+  app.get('/.well-known/assetlinks.json', (req, res) => {
+    const { ANDROID_PACKAGE_NAME: packageName, ANDROID_SHA256: fingerprint } = process.env;
+    res.json(packageName && fingerprint ? [{
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: {
+        namespace: 'android_app',
+        package_name: packageName,
+        sha256_cert_fingerprints: fingerprint.split(',').map((item) => item.trim()),
+      },
+    }] : []);
   });
+
+  // The web app itself, so one server and one address is all a deploy needs.
+  app.use(express.static(fileURLToPath(new URL('../frontend', import.meta.url)), {
+    extensions: ['html'],
+    redirect: false,
+  }));
 
   app.use(routes);
 

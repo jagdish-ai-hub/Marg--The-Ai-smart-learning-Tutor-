@@ -193,6 +193,9 @@ function respondWithJson(request) {
         ],
       });
 
+    case 'question':
+      return JSON.stringify({ question: 'Solve 2x^2 - 5x - 3 = 0. (A) 3, -1/2 (B) -3, 1/2 (C) 3, 1/2 (D) -3, -1/2' });
+
     case 'transcription':
       return JSON.stringify({
         subjectId: 'mathematics',
